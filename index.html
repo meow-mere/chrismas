@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas น้าาา 🎄</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.65)),
+        url("cspop.jpg") center/cover fixed;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+.container {
+    width: 90%;
+    max-width: 430px;
+    padding: 30px 22px;
+    text-align: center;
+    background: rgba(15, 35, 28, .83);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 22px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+    backdrop-filter: blur(8px);
+    z-index: 2;
+}
+
+h1 {
+    color: #ffe7a0;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #eee;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #c62828;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    background: #e53935;
+    transform: scale(1.03);
+}
+
+.gift {
+    font-size: 65px;
+    margin: 15px 0;
+    animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+    animation: appear .8s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message {
+    background: rgba(255,255,255,.12);
+    border-radius: 14px;
+    padding: 20px;
+    line-height: 1.8;
+    margin-top: 15px;
+    white-space: pre-line;
+}
+
+.from {
+    margin-top: 18px;
+    color: #ffe7a0;
+}
+
+.snow {
+    position: fixed;
+    top: -10px;
+    color: white;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 1;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎄 Merry Christmas 🎄</h1>
+    <div class="subtitle">
+        A little gift for someone special
+    </div>
+
+    <div class="gift">🎁</div>
+    <video id="christmasMusic" loop playsinline
+       preload="auto"
+       style="display:none;">
+    <source src="music.mp4" type="video/mp4">
+</video>
+
+    <form id="wishForm">
+        <input
+            type="text"
+            id="userName"
+            placeholder="พิมพ์ชื่อของคุณ..."
+            required
+        >
+        <button type="submit">เปิดของขวัญ 🎁</button>
+    </form>
+
+    <div class="result" id="result">
+        <h2 id="welcome"></h2>
+        <div class="message" id="messageText"></div>
+        <div class="from" id="sender"></div>
+        <button onclick="resetPage()" style="margin-top:20px;">
+            เปิดอีกครั้ง
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+// =================================
+// 1. กำหนดข้อความพิเศษตามชื่อ
+// =================================
+
+const specialMessages = {
+    "หยก": "ไม่คิดว่าจะได้คุยกันบ่อยขึ้นนะสนุกขึ้นจากม.4มากๆเลย \nทำเอาหยุดดีใจไม่ได้ตอนเจอกัน บางทีก็จะขำ\nได้เห็นคอสอีกรอบด้วย555เเต่บางทีreact \nข้อความไม่เอาว้าวได้ม้านอยเป็นบางรอบ \nเเต่อย่างน้อยก็ทักมาเองเป็นบ้างเเละ\nเน่ๆต่อไปก็ขอฝากตัวด้วยนะตลอดปัยย\n merry christmas ",
+
+    "มิ่ง": "จาร์สุกี้ ปีนี้ก็พึ่งมิ่งเยอะพอตัวเลย555 \nหลายอย่างเลยรู้มั้ยตนที่ชั้นทักมาขอคำเเนะนำอะ\nมันก็หยกนั่นเเหละตอนนั้นทิ้งช่วงคัยนานเลยไม่กล้า\n เเต่เพราะมิ่งชั้นเลยลองคุยดูดีจัยที่ยังเป็นเพื่อนกันดี\nขอบคุณนะปีนี้สนุกมากเลย\nเพื่อนกันตลอดไปปปปป  🎄merry christmas",
+
+    "เชอร์": "ก็นะทำตามที่ตัวเองพูดเเล้ว\nเทอก็ดูเเฮปปี้\nดีเเต่บางที่รู้สึกเสียดายอยู่หรอกอยากให้ได้สักเทมอนึง\nมีอะไรให้ทำตั้งเยอะ\nเเต่เอาเถอะเทอเลือกเเล้วตอนนั้นเเค่ถามไม่ได้จะขอเลิกอะไร\nอ่าาชั้นคงคิดถึงเจ้าพวกนั้นเเย่เลย\nถ้าตอนนั้นยังอยู่ก็จะให้เพลงชอบเธอนะของ teenmu เพราะม๊ากกเเต่ตอนนี้เอาlast chrismasไป\nถ้าจะถามอะไรให้คุยยตัวๆ\nmerry christmasทำตามที่ชั้นบอกด้วยหล่ะจำไม่ได้้ข้อความก็ลบไปเเล้ว",
+
+    "เเพน": "ขอให้มีความสุขมาก ๆ\nช่วยได้เยอะเลยตั้งเเต่ม.5เพราะตอนม.4 น่ากลัวยุนะ \nเมอรืรี่คริสมาสต์น้าาาาา",
+
+    "ใบข้าว": "หนุกนะได้คุยกับน้องเนี่ยพึ่งมีรุ่นน้องที่คุยสนุกเเบบนี้ครั้งเเรก\nเพราะปกติพี่เด้กสุดไงที่รู้จักพวกนั้นเเก่่่่่่่กว่านิสสนึง!\nmerry chrismasน้าาาา",
+
+    "ออมทรัพย์": "หนุกนะได้คุยกับน้องเนี่ย\nเสียดายที่ไม่ได้ยุชลบุรี คงนัดเที่ยวทุกเดือนเเล้ว555\nmerry chrismasน้าาาา",
+
+    "องุุ่น": "เอ้ๆไม่รู้จะพูดอะไรถ้าว่างอวดพอร์ตหน่อย\nเเต่ขอบคุณสำหรับทุกช่วงเวลาที่ผ่านมา!\nmerry chrismas",
+
+    "นิ": "ก็เข้าใจว่าต้องตามเพื่อนไป\nเเต่ก็สนุกมากเลยหล่ะตอนนี้ก้เก่งขี้นมากเลยหล่ะไอเดนหน่ะ\nขอบคุณสำหรับทุกช่วงเวลาที่ผ่านมา!นะ\nเรือ่งเดือนนั้นชั้นจะทำเป็นหนังสือด้วยนะจบมหาลัยจะทำ\nขอบคุณนะสนุกมากเลยmerry chrismasน้าาาา",
+
+    "พิ": "เดือนนั้นสนุกมากเลยนะ\nเสียดายไม่ได้ไปต่อ\nมั่นใจเลยหล่ะพวกเราจะเข้ากันได้\nเเต่ว่าตอนนี้ถึงจะไม่ได้คุยกันเเล้วชั้นก็ยังเล่นไอเดนยุนะ!\nก็ฝากอวยพรทุกวันสำคัญให้หน่อยยะ\nส่วนปีนี้ก็น่าจะปีสุดท้ายมั้งเบื่อจบหมาลัย\nชั้นคงทักมาคงคิดถึงพวกเเกเเย่เลย\nเมอรี่คริสมาสต์จ้าาา",
+
+
+};
+
+// =================================
+// 2. ข้อความสำหรับชื่อทั่วไป
+// =================================
+
+const defaultMessage =
+    "Merry Christmas! 🎄\nขอให้คุณมีความสุขในวันคริสต์มาส\nสุขภาพแข็งแรง พบเจอแต่สิ่งดี ๆ\nและมีรอยยิ้มในทุก ๆ วัน ❤️";
+
+// =================================
+// 3. ชื่อผู้ส่ง
+// =================================
+
+const senderName = "ฝากบอกจาก:ภพเองนะ";
+
+// =================================
+// 4. ระบบเปิดของขวัญ
+// =================================
+
+document.getElementById("wishForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const name = document
+        .getElementById("userName")
+        .value.trim();
+
+    if (!name) return;
+
+    const upperName = name.toUpperCase();
+
+    const message =
+        specialMessages[upperName] || defaultMessage;
+
+    document.getElementById("welcome").textContent =
+        "Merry Christmas น้าาา, " + name + "! 🎅";
+
+    document.getElementById("messageText").textContent =
+        message;
+
+    document.getElementById("sender").textContent =
+        senderName;
+
+    document.getElementById("result").style.display =
+        "block";
+
+    document.getElementById("wishForm").style.display =
+        "none";
+
+    document.querySelector(".gift").textContent = "🎉";
+    
+    const music = document.getElementById("christmasMusic");
+
+if (music) {
+    music.volume = 0.5;
+
+    music.play().then(() => {
+        console.log("เล่นเพลงสำเร็จ");
+    }).catch(error => {
+        console.log("เกิดข้อผิดพลาด:", error);
+    });
+}
+});
+
+// =================================
+// 5. เปิดหน้าใหม่อีกครั้ง
+// =================================
+
+function resetPage() {
+
+    document.getElementById("result").style.display =
+        "none";
+
+    document.getElementById("wishForm").style.display =
+        "block";
+
+    document.getElementById("userName").value = "";
+
+    document.querySelector(".gift").textContent = "🎁";
+}
+
+// =================================
+// 6. เอฟเฟกต์หิมะตก
+// =================================
+
+function createSnow() {
+
+    const snow = document.createElement("div");
+
+    snow.className = "snow";
+    snow.textContent = "❄";
+
+    snow.style.left = Math.random() * 100 + "vw";
+    snow.style.fontSize =
+        (Math.random() * 15 + 10) + "px";
+
+    snow.style.opacity = Math.random();
+    snow.style.animationDuration =
+        (Math.random() * 5 + 5) + "s";
+
+    document.body.appendChild(snow);
+
+    setTimeout(() => {
+        snow.remove();
+    }, 10000);
+}
+
+setInterval(createSnow, 250);
+
+</script>
+
+</body>
+</html>
